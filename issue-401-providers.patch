@@ -1,0 +1,88 @@
+diff --git a/docs/providers.md b/docs/providers.md
+index 69edda7..3d3e8fb 100644
+--- a/docs/providers.md
++++ b/docs/providers.md
+@@ -55,6 +55,23 @@ Two columns need a footnote:
+   downscaled when Pillow is installed and otherwise refused with the
+   stated limit.
+ 
++## Setting keys on your system
++
++The examples in this guide use macOS / Linux shell syntax. On Windows,
++set the same variables like this:
++
++```powershell
++$env:ANTHROPIC_API_KEY = "..."      # PowerShell, current window only
++```
++
++```bat
++set ANTHROPIC_API_KEY=...
++```
++
++The second form is for Command Prompt (no quotes). Both last until the
++window is closed. Keep real keys out of `.hukix.json` and any other
++file you commit.
++
+ ## Choosing a provider and model
+ 
+ ```bash
+@@ -86,6 +103,7 @@ first. `/model` shows the current provider and model in a session, and
+ preset, bare `/model` also lists the models the runtime reports from
+ its OpenAI-compatible `GET /models` endpoint, so the choices come from
+ the server itself; if the server is down it prints one line saying so
++and changes nothing.
+ 
+ ### Cheap model for compaction and sub-agents
+ 
+@@ -107,7 +125,6 @@ call can still override the model for that child with its `model`
+ argument. The small model must exist on the same provider — a name
+ from another provider fails with "model not found", just like a wrong
+ `--model` would.
+-and changes nothing.
+ 
+ Inside the Muse environment, most providers can also fall back to
+ a connected account when their env var is unset: OpenAI (plain `openai`
+@@ -116,6 +133,25 @@ Mistral, DeepSeek, Cerebras and IteraCompute. Anthropic and the local presets ha
+ neither does a generic OpenAI-compatible endpoint. Outside Muse,
+ the env var (or no key, for a local preset) is the only route.
+ 
++### Fallback models
++
++`fallback_models` in `.hukix.json` lists models to try, in order, when
++the primary one fails with a rate-limit, network, model-not-found or
++unknown error. Auth errors never fall back.
++
++```json
++{
++  "provider": "anthropic",
++  "fallback_models": ["openai:gpt-4.1", "ollama:qwen2.5-coder"]
++}
++```
++
++Each entry is `provider:model` and needs that provider's key, or it is
++skipped with a warning. A bare model name uses the primary provider.
++An entry is split at its first colon, so a model id that contains one
++(`qwen2.5-coder:7b`, or an OpenRouter `:free` slug) must be written with
++its provider: `ollama:qwen2.5-coder:7b`.
++
+ ## How provider errors look
+ 
+ - A missing key fails before any network call, with the variable named:
+@@ -464,7 +500,7 @@ Troubleshooting:
+ - **Configure:**
+ 
+   ```bash
+-export CEREBRAS_API_KEY=<redacted>
++  export CEREBRAS_API_KEY=...
+   hukix --provider cerebras     # never auto-detected
+   ```
+ 
+@@ -502,7 +538,7 @@ Troubleshooting:
+ - **Configure:**
+ 
+   ```bash
+-export ITERACOMPUTE_API_KEY=<redacted>
++  export ITERACOMPUTE_API_KEY=...
+   hukix --provider iteracompute   # never auto-detected
+   ```
+ 
